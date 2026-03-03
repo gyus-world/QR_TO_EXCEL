@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#0a0a0f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="QR Scanner">
+  <meta name="apple-mobile-web-app-title" content="IMEI Scanner">
   <link rel="manifest" href="manifest.json">
-  <title>QR Scanner — S/N & IMEI</title>
+  <title>IMEI Scanner</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap');
 
@@ -18,10 +19,8 @@
       --bg2: #111118;
       --bg3: #1a1a24;
       --border: #2a2a3a;
-      --border-bright: #4a4a6a;
       --accent: #00e5ff;
       --accent2: #7b61ff;
-      --accent3: #ff6b35;
       --text: #e8e8f0;
       --text-dim: #8888aa;
       --success: #00ff88;
@@ -39,12 +38,11 @@
       overflow-x: hidden;
     }
 
-    /* Grid BG */
     body::before {
       content: '';
       position: fixed;
       inset: 0;
-      background-image: 
+      background-image:
         linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
         linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
       background-size: 40px 40px;
@@ -57,10 +55,9 @@
       z-index: 1;
       max-width: 480px;
       margin: 0 auto;
-      padding: 0 0 120px;
+      padding: 0 0 130px;
     }
 
-    /* HEADER */
     header {
       padding: 20px 20px 0;
       display: flex;
@@ -68,51 +65,34 @@
       justify-content: space-between;
     }
 
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .logo { display: flex; align-items: center; gap: 10px; }
     .logo-icon {
-      width: 36px;
-      height: 36px;
+      width: 36px; height: 36px;
       background: linear-gradient(135deg, var(--accent), var(--accent2));
       border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
       font-size: 18px;
     }
-
-    .logo-text {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-    }
-
-    .logo-text span {
-      color: var(--accent);
-    }
+    .logo-text { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+    .logo-text span { color: var(--accent); }
 
     .count-badge {
       background: var(--bg3);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 4px 12px;
+      padding: 4px 14px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 13px;
       color: var(--accent);
     }
 
-    /* TABS */
     .tabs {
       display: flex;
       gap: 4px;
       padding: 16px 20px;
-      background: var(--bg);
       position: sticky;
       top: 0;
+      background: var(--bg);
       z-index: 10;
       border-bottom: 1px solid var(--border);
     }
@@ -131,18 +111,11 @@
       transition: all 0.2s;
       text-align: center;
     }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 
-    .tab.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--bg);
-    }
-
-    /* PANELS */
     .panel { display: none; padding: 20px; }
     .panel.active { display: block; }
 
-    /* SCAN AREA */
     .scan-section {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -159,37 +132,14 @@
       justify-content: space-between;
     }
 
-    .scan-title {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--text-dim);
-    }
-
-    .scan-status {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--text-dim);
-    }
-
-    .status-dot.active {
-      background: var(--success);
-      animation: pulse 1.5s infinite;
-    }
+    .scan-title { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dim); }
+    .scan-status { display: flex; align-items: center; gap: 6px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); }
+    .status-dot.active { background: var(--success); animation: pulse 1.5s infinite; }
 
     @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.8); }
+      0%,100% { opacity:1; transform:scale(1); }
+      50% { opacity:0.5; transform:scale(0.8); }
     }
 
     #video-container {
@@ -199,134 +149,68 @@
       background: #000;
       display: none;
     }
-
     #video-container.active { display: block; }
+    #qr-video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    #qr-video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    /* Scanner overlay */
     .scanner-overlay {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      pointer-events: none;
     }
 
-    .scan-frame {
-      width: 65%;
-      aspect-ratio: 1;
-      position: relative;
-    }
+    .scan-frame { width: 65%; aspect-ratio: 1; position: relative; }
 
-    .scan-frame::before,
-    .scan-frame::after {
-      content: '';
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      border-color: var(--accent);
-      border-style: solid;
+    .scan-frame::before, .scan-frame::after {
+      content: ''; position: absolute;
+      width: 28px; height: 28px;
+      border-color: var(--accent); border-style: solid;
     }
+    .scan-frame::before { top:0; left:0; border-width: 3px 0 0 3px; }
+    .scan-frame::after  { bottom:0; right:0; border-width: 0 3px 3px 0; }
 
-    .scan-frame::before {
-      top: 0; left: 0;
-      border-width: 3px 0 0 3px;
+    .scan-frame-inner::before, .scan-frame-inner::after {
+      content: ''; position: absolute;
+      width: 28px; height: 28px;
+      border-color: var(--accent); border-style: solid;
     }
-
-    .scan-frame::after {
-      bottom: 0; right: 0;
-      border-width: 0 3px 3px 0;
-    }
-
-    .scan-frame-inner::before,
-    .scan-frame-inner::after {
-      content: '';
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      border-color: var(--accent);
-      border-style: solid;
-    }
-
-    .scan-frame-inner::before {
-      top: 0; right: 0;
-      border-width: 3px 3px 0 0;
-    }
-
-    .scan-frame-inner::after {
-      bottom: 0; left: 0;
-      border-width: 0 0 3px 3px;
-    }
+    .scan-frame-inner::before { top:0; right:0; border-width: 3px 3px 0 0; }
+    .scan-frame-inner::after  { bottom:0; left:0; border-width: 0 0 3px 3px; }
 
     .scan-line {
-      position: absolute;
-      left: 10%;
-      right: 10%;
-      height: 2px;
+      position: absolute; left: 5%; right: 5%; height: 2px;
       background: linear-gradient(90deg, transparent, var(--accent), transparent);
-      animation: scan 2s ease-in-out infinite;
+      animation: scanline 2s ease-in-out infinite;
       box-shadow: 0 0 8px var(--accent);
     }
 
-    @keyframes scan {
-      0% { top: 10%; }
-      50% { top: 85%; }
-      100% { top: 10%; }
+    @keyframes scanline {
+      0% { top: 5%; } 50% { top: 90%; } 100% { top: 5%; }
     }
 
-    .scan-placeholder {
-      padding: 40px 20px;
-      text-align: center;
-    }
-
-    .scan-placeholder .icon {
-      font-size: 48px;
-      margin-bottom: 12px;
-      opacity: 0.4;
-    }
-
-    .scan-placeholder p {
-      color: var(--text-dim);
-      font-size: 14px;
-    }
+    .scan-placeholder { padding: 48px 20px; text-align: center; }
+    .scan-placeholder .icon { font-size: 52px; margin-bottom: 12px; opacity: 0.35; }
+    .scan-placeholder p { color: var(--text-dim); font-size: 14px; }
 
     .btn-start-scan {
-      width: 100%;
-      padding: 16px;
+      width: 100%; padding: 16px;
       background: linear-gradient(135deg, var(--accent), var(--accent2));
-      border: none;
-      border-radius: 0 0 16px 16px;
-      color: var(--bg);
-      font-family: 'Syne', sans-serif;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: opacity 0.2s;
-      letter-spacing: 0.5px;
+      border: none; border-radius: 0 0 16px 16px;
+      color: var(--bg); font-family: 'Syne', sans-serif;
+      font-size: 15px; font-weight: 700; cursor: pointer;
     }
-
-    .btn-start-scan:active { opacity: 0.8; }
 
     .btn-stop-scan {
-      width: 100%;
-      padding: 14px;
-      background: var(--bg3);
-      border: 1px solid var(--border);
+      width: 100%; padding: 14px;
+      background: var(--bg3); border: none;
+      border-top: 1px solid var(--border);
       border-radius: 0 0 16px 16px;
-      color: var(--danger);
-      font-family: 'Syne', sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: none;
+      color: var(--danger); font-family: 'Syne', sans-serif;
+      font-size: 14px; font-weight: 700; cursor: pointer; display: none;
     }
 
-    /* RESULT INPUT */
     .result-section {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -336,533 +220,162 @@
     }
 
     .result-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      margin-bottom: 8px;
+      font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px;
     }
 
     .result-value {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 14px;
-      color: var(--accent);
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      word-break: break-all;
-      min-height: 42px;
-      margin-bottom: 12px;
+      font-size: 15px; color: var(--accent);
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px;
+      word-break: break-all; min-height: 44px;
+      margin-bottom: 14px;
+      transition: border-color 0.3s, box-shadow 0.3s;
     }
 
-    .result-value.has-value {
-      border-color: var(--accent);
-      animation: flash-border 0.5s ease;
+    .result-value.flash {
+      border-color: var(--success);
+      box-shadow: 0 0 16px rgba(0,255,136,0.3);
     }
 
-    @keyframes flash-border {
-      0% { border-color: var(--success); box-shadow: 0 0 12px var(--success); }
-      100% { border-color: var(--accent); box-shadow: none; }
+    .manual-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .manual-row input {
+      flex: 1; background: var(--bg2);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 11px 12px; color: var(--text);
+      font-family: 'JetBrains Mono', monospace; font-size: 13px; outline: none;
+    }
+    .manual-row input:focus { border-color: var(--accent2); }
+
+    .btn-use {
+      padding: 11px 18px; background: var(--accent2);
+      border: none; border-radius: 8px; color: white;
+      font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer;
     }
 
-    .input-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
+    .num-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .num-row label {
+      font-size: 12px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--text-dim); white-space: nowrap;
     }
-
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .num-row input {
+      flex: 1; background: var(--bg2);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 11px 12px; color: var(--accent);
+      font-family: 'JetBrains Mono', monospace; font-size: 15px;
+      font-weight: 700; outline: none; text-align: center;
     }
+    .num-row input:focus { border-color: var(--accent); }
 
-    .input-group label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--text-dim);
-    }
-
-    .input-group input, .input-group select {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      color: var(--text);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      outline: none;
-      transition: border-color 0.2s;
-      width: 100%;
-    }
-
-    .input-group input:focus, .input-group select:focus {
-      border-color: var(--accent2);
-    }
-
-    .input-group select option {
-      background: var(--bg2);
-    }
-
-    .manual-input-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .manual-input-row input {
-      flex: 1;
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      color: var(--text);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      outline: none;
-    }
-
-    .manual-input-row input:focus { border-color: var(--accent2); }
-
-    .btn-add {
-      padding: 10px 20px;
-      background: var(--accent2);
-      border: none;
-      border-radius: 8px;
-      color: white;
-      font-family: 'Syne', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: opacity 0.2s;
-    }
-
-    .btn-add:active { opacity: 0.8; }
-
-    .btn-save-entry {
-      width: 100%;
-      padding: 14px;
+    .btn-save {
+      width: 100%; padding: 15px;
       background: linear-gradient(135deg, var(--accent2), #5a45cc);
-      border: none;
-      border-radius: 10px;
-      color: white;
-      font-family: 'Syne', sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: opacity 0.2s;
-      letter-spacing: 0.5px;
+      border: none; border-radius: 10px; color: white;
+      font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer;
     }
+    .btn-save:active { opacity: 0.85; }
 
-    .btn-save-entry:active { opacity: 0.8; }
-
-    /* SUCCESS TOAST */
-    .toast {
-      position: fixed;
-      bottom: 140px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--success);
-      color: var(--bg);
-      padding: 12px 24px;
-      border-radius: 30px;
-      font-weight: 700;
-      font-size: 14px;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.3s;
-      z-index: 100;
-      white-space: nowrap;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* DATA LIST */
-    .list-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .list-title {
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .list-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card-bg);
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 16px;
-      transition: all 0.2s;
-    }
-
-    .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
+    .list-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .list-title { font-size: 16px; font-weight: 700; }
 
     .btn-export {
-      padding: 8px 16px;
-      background: var(--accent3);
-      border: none;
-      border-radius: 8px;
-      color: white;
-      font-family: 'Syne', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: opacity 0.2s;
+      padding: 9px 16px; background: #ff6b35;
+      border: none; border-radius: 8px; color: white;
+      font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer;
     }
 
-    .btn-export:active { opacity: 0.8; }
-
-    /* Filter Bar */
-    .filter-bar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
+    .btn-clear {
+      padding: 9px 12px; background: transparent;
+      border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text-dim); font-size: 15px; cursor: pointer;
     }
+    .btn-clear:hover { border-color: var(--danger); color: var(--danger); }
 
     .filter-input {
-      flex: 1;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 12px;
-      color: var(--text);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      outline: none;
+      width: 100%; background: var(--card-bg);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 14px; color: var(--text);
+      font-family: 'JetBrains Mono', monospace; font-size: 13px;
+      outline: none; margin-bottom: 12px;
     }
-
     .filter-input:focus { border-color: var(--accent2); }
 
-    .filter-select {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 12px;
-      color: var(--text);
-      font-size: 13px;
-      outline: none;
-      cursor: pointer;
-    }
-
-    /* ENTRIES */
-    .entries-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .entries-list { display: flex; flex-direction: column; gap: 8px; }
 
     .entry-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      transition: border-color 0.2s;
-      animation: slideIn 0.3s ease;
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+      display: flex; align-items: center; gap: 12px;
+      animation: slideIn 0.25s ease;
     }
 
     @keyframes slideIn {
-      from { opacity: 0; transform: translateY(-8px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity:0; transform:translateY(-6px); }
+      to   { opacity:1; transform:translateY(0); }
     }
 
-    .entry-card:hover { border-color: var(--border-bright); }
-
     .entry-num {
-      width: 32px;
-      height: 32px;
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-      flex-shrink: 0;
+      width: 36px; height: 36px; background: var(--bg3);
+      border: 1px solid var(--border); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      font-weight: 700; color: var(--accent); flex-shrink: 0;
     }
 
     .entry-body { flex: 1; min-width: 0; }
-
-    .entry-qr {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      color: var(--text);
-      word-break: break-all;
-      margin-bottom: 6px;
-    }
-
-    .entry-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .meta-tag {
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 500;
-    }
-
-    .tag-type {
-      background: rgba(123,97,255,0.15);
-      color: var(--accent2);
-      border: 1px solid rgba(123,97,255,0.3);
-    }
-
-    .tag-sn {
-      background: rgba(0,229,255,0.1);
-      color: var(--accent);
-      border: 1px solid rgba(0,229,255,0.2);
-    }
-
-    .tag-time {
-      color: var(--text-dim);
-      font-size: 10px;
-    }
+    .entry-imei { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--text); word-break: break-all; margin-bottom: 4px; }
+    .entry-time { font-size: 11px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
 
     .entry-delete {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-dim);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 14px;
-      transition: all 0.2s;
-      flex-shrink: 0;
+      width: 30px; height: 30px; border-radius: 6px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--text-dim); display: flex; align-items: center;
+      justify-content: center; cursor: pointer; font-size: 14px;
+      transition: all 0.2s; flex-shrink: 0;
     }
+    .entry-delete:hover { background: rgba(255,68,102,0.1); border-color: var(--danger); color: var(--danger); }
 
-    .entry-delete:hover {
-      background: rgba(255,68,102,0.1);
-      border-color: var(--danger);
-      color: var(--danger);
-    }
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-dim); }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.25; }
 
-    .empty-state {
-      text-align: center;
-      padding: 60px 20px;
-      color: var(--text-dim);
-    }
-
-    .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
-    .empty-state p { font-size: 14px; }
-
-    /* BOTTOM NAV */
     .bottom-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(10,10,15,0.95);
-      backdrop-filter: blur(20px);
-      border-top: 1px solid var(--border);
-      padding: 12px 20px 24px;
-      max-width: 480px;
-      margin: 0 auto;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      z-index: 20;
+      position: fixed; bottom: 0; width: 100%; max-width: 480px;
+      left: 50%; transform: translateX(-50%);
+      background: rgba(10,10,15,0.96); backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border); padding: 12px 20px 28px; z-index: 20;
     }
+
+    .stats-row { display: flex; justify-content: space-around; margin-bottom: 10px; }
+    .stat-item { text-align: center; }
+    .stat-num { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: var(--accent); }
+    .stat-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
 
     .btn-export-main {
-      width: 100%;
-      padding: 16px;
+      width: 100%; padding: 16px;
       background: linear-gradient(135deg, #ff6b35, #ff4b6e);
-      border: none;
-      border-radius: 12px;
-      color: white;
-      font-family: 'Syne', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: opacity 0.2s;
-      letter-spacing: 0.5px;
+      border: none; border-radius: 12px; color: white;
+      font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer;
     }
-
     .btn-export-main:active { opacity: 0.85; }
 
-    .stats-bar {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 10px;
+    .toast {
+      position: fixed; bottom: 150px; left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      padding: 12px 26px; border-radius: 30px;
+      font-weight: 700; font-size: 14px;
+      opacity: 0; pointer-events: none;
+      transition: all 0.3s; z-index: 100; white-space: nowrap;
     }
-
-    .stat-item {
-      text-align: center;
-    }
-
-    .stat-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .stat-label {
-      font-size: 10px;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    /* SETTINGS panel */
-    .settings-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-
-    .settings-row {
-      padding: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .settings-row:last-child { border-bottom: none; }
-
-    .settings-row-label {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .settings-row-desc {
-      font-size: 12px;
-      color: var(--text-dim);
-      margin-top: 2px;
-    }
-
-    .toggle {
-      width: 44px;
-      height: 24px;
-      background: var(--bg3);
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      position: relative;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .toggle.on {
-      background: var(--accent2);
-      border-color: var(--accent2);
-    }
-
-    .toggle::after {
-      content: '';
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 16px;
-      height: 16px;
-      background: white;
-      border-radius: 50%;
-      transition: transform 0.2s;
-    }
-
-    .toggle.on::after { transform: translateX(20px); }
-
-    .settings-input {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 10px;
-      color: var(--text);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      outline: none;
-      width: 160px;
-      text-align: right;
-    }
-
-    .install-banner {
-      background: linear-gradient(135deg, rgba(123,97,255,0.15), rgba(0,229,255,0.1));
-      border: 1px solid rgba(123,97,255,0.3);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-      display: none;
-    }
-
-    .install-banner.show { display: block; }
-
-    .install-banner h3 {
-      font-size: 15px;
-      margin-bottom: 6px;
-    }
-
-    .install-banner p {
-      font-size: 13px;
-      color: var(--text-dim);
-      margin-bottom: 12px;
-    }
-
-    .btn-install {
-      padding: 10px 20px;
-      background: var(--accent2);
-      border: none;
-      border-radius: 8px;
-      color: white;
-      font-family: 'Syne', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
 <div class="app">
   <header>
     <div class="logo">
-      <div class="logo-icon">⬛</div>
-      <div class="logo-text">QR<span>Scan</span></div>
+      <div class="logo-icon">📡</div>
+      <div class="logo-text">IMEI<span>Scan</span></div>
     </div>
     <div class="count-badge" id="total-badge">0 건</div>
   </header>
@@ -870,19 +383,19 @@
   <div class="tabs">
     <button class="tab active" onclick="switchTab('scan')">📷 스캔</button>
     <button class="tab" onclick="switchTab('list')">📋 목록</button>
-    <button class="tab" onclick="switchTab('settings')">⚙️ 설정</button>
   </div>
 
-  <!-- SCAN PANEL -->
+  <!-- SCAN -->
   <div class="panel active" id="panel-scan">
     <div class="scan-section">
       <div class="scan-header">
         <span class="scan-title">카메라 스캔</span>
         <div class="scan-status">
           <div class="status-dot" id="status-dot"></div>
-          <span id="status-text">대기중</span>
+          <span id="status-text" style="font-family:'JetBrains Mono',monospace;font-size:12px;">대기중</span>
         </div>
       </div>
+
       <div id="video-container">
         <video id="qr-video" autoplay playsinline muted></video>
         <div class="scanner-overlay">
@@ -892,10 +405,12 @@
           </div>
         </div>
       </div>
+
       <div class="scan-placeholder" id="scan-placeholder">
         <div class="icon">📷</div>
         <p>카메라를 켜서 QR코드를 스캔하세요</p>
       </div>
+
       <button class="btn-start-scan" id="btn-start" onclick="startScan()">카메라 켜기</button>
       <button class="btn-stop-scan" id="btn-stop" onclick="stopScan()">■ 스캔 중지</button>
     </div>
@@ -903,234 +418,172 @@
     <div class="result-section">
       <div class="result-label">스캔 결과 / 직접 입력</div>
       <div class="result-value" id="scan-result">스캔을 기다리는 중...</div>
-      
-      <div class="manual-input-row">
-        <input type="text" id="manual-input" placeholder="직접 입력 (S/N, IMEI...)" autocomplete="off">
-        <button class="btn-add" onclick="useManualInput()">입력</button>
+
+      <div class="manual-row">
+        <input type="text" id="manual-input" placeholder="IMEI 직접 입력..." autocomplete="off" inputmode="numeric">
+        <button class="btn-use" onclick="useManual()">입력</button>
       </div>
 
-      <div class="input-row">
-        <div class="input-group">
-          <label>번호 (No.)</label>
-          <input type="text" id="entry-number" placeholder="예: 001">
-        </div>
-        <div class="input-group">
-          <label>유형</label>
-          <select id="entry-type">
-            <option value="S/N">S/N</option>
-            <option value="IMEI">IMEI</option>
-            <option value="BARCODE">바코드</option>
-            <option value="기타">기타</option>
-          </select>
-        </div>
-      </div>
-      <div class="input-row">
-        <div class="input-group">
-          <label>제품명</label>
-          <input type="text" id="entry-product" placeholder="제품명 (선택)">
-        </div>
-        <div class="input-group">
-          <label>메모</label>
-          <input type="text" id="entry-memo" placeholder="메모 (선택)">
-        </div>
+      <div class="num-row">
+        <label>No.</label>
+        <input type="number" id="entry-number" value="1" min="1">
       </div>
 
-      <button class="btn-save-entry" onclick="saveEntry()">💾 저장하기</button>
+      <button class="btn-save" onclick="saveEntry()">💾 저장하기</button>
     </div>
   </div>
 
-  <!-- LIST PANEL -->
+  <!-- LIST -->
   <div class="panel" id="panel-list">
     <div class="list-header">
-      <div class="list-title">저장된 데이터</div>
-      <div class="list-actions">
-        <button class="btn-icon" onclick="clearAll()" title="전체 삭제">🗑</button>
-        <button class="btn-export" onclick="exportExcel()">📊 엑셀 저장</button>
+      <div class="list-title">저장된 IMEI</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-clear" onclick="clearAll()">🗑</button>
+        <button class="btn-export" onclick="exportExcel()">📊 엑셀</button>
       </div>
     </div>
 
-    <div class="filter-bar">
-      <input class="filter-input" id="filter-input" type="text" placeholder="검색..." oninput="renderList()">
-      <select class="filter-select" id="filter-type" onchange="renderList()">
-        <option value="">전체</option>
-        <option value="S/N">S/N</option>
-        <option value="IMEI">IMEI</option>
-        <option value="BARCODE">바코드</option>
-        <option value="기타">기타</option>
-      </select>
-    </div>
+    <input class="filter-input" id="filter-input" type="text" placeholder="검색..." oninput="renderList()">
 
     <div class="entries-list" id="entries-list">
       <div class="empty-state">
         <div class="empty-icon">📦</div>
-        <p>스캔된 데이터가 없습니다</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- SETTINGS PANEL -->
-  <div class="panel" id="panel-settings">
-    <div class="install-banner" id="install-banner">
-      <h3>📱 홈 화면에 추가</h3>
-      <p>앱처럼 사용하려면 홈 화면에 추가하세요</p>
-      <button class="btn-install" id="btn-install">설치하기</button>
-    </div>
-
-    <div class="settings-card">
-      <div class="settings-row">
-        <div>
-          <div class="settings-row-label">자동 번호 증가</div>
-          <div class="settings-row-desc">저장 후 번호 자동으로 +1</div>
-        </div>
-        <div class="toggle on" id="toggle-autonumber" onclick="toggleSetting('autonumber')"></div>
-      </div>
-      <div class="settings-row">
-        <div>
-          <div class="settings-row-label">스캔 후 자동 저장</div>
-          <div class="settings-row-desc">QR 인식 즉시 저장</div>
-        </div>
-        <div class="toggle" id="toggle-autosave" onclick="toggleSetting('autosave')"></div>
-      </div>
-      <div class="settings-row">
-        <div>
-          <div class="settings-row-label">진동 피드백</div>
-          <div class="settings-row-desc">스캔 성공 시 진동</div>
-        </div>
-        <div class="toggle on" id="toggle-vibrate" onclick="toggleSetting('vibrate')"></div>
-      </div>
-      <div class="settings-row">
-        <div>
-          <div class="settings-row-label">시작 번호</div>
-          <div class="settings-row-desc">자동 번호의 시작값</div>
-        </div>
-        <input class="settings-input" id="start-number" type="number" value="1" min="1">
-      </div>
-      <div class="settings-row">
-        <div>
-          <div class="settings-row-label">엑셀 파일명</div>
-          <div class="settings-row-desc">저장할 파일명</div>
-        </div>
-        <input class="settings-input" id="excel-filename" type="text" value="QR_데이터">
-      </div>
-    </div>
-
-    <div class="settings-card">
-      <div class="settings-row">
-        <div>
-          <div class="settings-row-label">버전</div>
-          <div class="settings-row-desc">QR Scanner PWA v1.0</div>
-        </div>
-        <span style="color:var(--text-dim);font-size:13px;">v1.0</span>
+        <p>저장된 IMEI가 없습니다</p>
       </div>
     </div>
   </div>
 </div>
 
-<!-- BOTTOM BAR -->
 <div class="bottom-bar">
-  <div class="stats-bar">
+  <div class="stats-row">
     <div class="stat-item">
       <div class="stat-num" id="stat-total">0</div>
       <div class="stat-label">전체</div>
     </div>
     <div class="stat-item">
-      <div class="stat-num" id="stat-sn">0</div>
-      <div class="stat-label">S/N</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-num" id="stat-imei">0</div>
-      <div class="stat-label">IMEI</div>
-    </div>
-    <div class="stat-item">
       <div class="stat-num" id="stat-today">0</div>
       <div class="stat-label">오늘</div>
     </div>
+    <div class="stat-item">
+      <div class="stat-num" id="stat-last">—</div>
+      <div class="stat-label">마지막 No.</div>
+    </div>
   </div>
-  <button class="btn-export-main" onclick="exportExcel()">
-    📊 엑셀로 내보내기
-  </button>
+  <button class="btn-export-main" onclick="exportExcel()">📊 엑셀로 내보내기</button>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-  // ── State ──────────────────────────────────────────────
-  let entries = JSON.parse(localStorage.getItem('qr_entries') || '[]');
-  let settings = JSON.parse(localStorage.getItem('qr_settings') || JSON.stringify({
-    autonumber: true, autosave: false, vibrate: true, startNumber: 1
-  }));
-  let currentScan = '';
+  let entries = JSON.parse(localStorage.getItem('imei_entries') || '[]');
+  let currentValue = '';
   let stream = null;
-  let scanning = false;
-  let scanCanvas, scanCtx;
-  let deferredInstall = null;
+  let rafId = null;
+  let scanCooldown = false;
 
-  // ── Init ───────────────────────────────────────────────
+  const scanCanvas = document.createElement('canvas');
+  const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+
+  // ── 초기화
   window.addEventListener('load', () => {
-    scanCanvas = document.createElement('canvas');
-    scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
     renderList();
     updateStats();
     updateAutoNumber();
-    applySettings();
-    registerSW();
   });
 
-  window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault();
-    deferredInstall = e;
-    document.getElementById('install-banner').classList.add('show');
-  });
-
-  document.getElementById('btn-install')?.addEventListener('click', async () => {
-    if (deferredInstall) {
-      deferredInstall.prompt();
-      const { outcome } = await deferredInstall.userChoice;
-      if (outcome === 'accepted') document.getElementById('install-banner').classList.remove('show');
-    }
-  });
-
-  // ── Service Worker ─────────────────────────────────────
-  function registerSW() {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    }
-  }
-
-  // ── Tabs ───────────────────────────────────────────────
+  // ── 탭
   function switchTab(tab) {
     document.querySelectorAll('.tab').forEach((t, i) => {
-      t.classList.toggle('active', ['scan','list','settings'][i] === tab);
+      t.classList.toggle('active', ['scan','list'][i] === tab);
     });
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    document.getElementById(`panel-${tab}`).classList.add('active');
+    document.getElementById('panel-' + tab).classList.add('active');
     if (tab !== 'scan') stopScan();
   }
 
-  // ── Camera / QR ────────────────────────────────────────
+  // ── 카메라 시작
   async function startScan() {
     try {
       stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
       });
+
       const video = document.getElementById('qr-video');
       video.srcObject = stream;
-      document.getElementById('video-container').classList.add('active');
-      document.getElementById('scan-placeholder').style.display = 'none';
-      document.getElementById('btn-start').style.display = 'none';
-      document.getElementById('btn-stop').style.display = 'block';
-      document.getElementById('status-dot').classList.add('active');
-      document.getElementById('status-text').textContent = '스캔중';
-      scanning = true;
-      requestAnimationFrame(scanFrame);
+
+      video.addEventListener('loadedmetadata', function onMeta() {
+        video.removeEventListener('loadedmetadata', onMeta);
+        video.play().then(() => {
+          document.getElementById('video-container').classList.add('active');
+          document.getElementById('scan-placeholder').style.display = 'none';
+          document.getElementById('btn-start').style.display = 'none';
+          document.getElementById('btn-stop').style.display = 'block';
+          document.getElementById('status-dot').classList.add('active');
+          document.getElementById('status-text').textContent = '스캔중';
+          requestAnimationFrame(tick);
+        });
+      });
+
     } catch (e) {
-      showToast('❌ 카메라 접근 실패: ' + e.message, 'error');
+      showToast('❌ 카메라 오류: ' + e.message, 'error');
     }
   }
 
+  // ── 스캔 루프 (jsQR)
+  function tick() {
+    if (!stream) return;
+
+    const video = document.getElementById('qr-video');
+
+    if (video.readyState >= 2 && video.videoWidth > 0 && !scanCooldown) {
+      scanCanvas.width  = video.videoWidth;
+      scanCanvas.height = video.videoHeight;
+      scanCtx.drawImage(video, 0, 0);
+
+      try {
+        const imgData = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+        const code = jsQR(imgData.data, imgData.width, imgData.height, {
+          inversionAttempts: 'dontInvert'
+        });
+        if (code && code.data) {
+          onScanSuccess(code.data);
+          return; // 쿨다운 동안 루프 중단
+        }
+      } catch(e) {}
+    }
+
+    rafId = requestAnimationFrame(tick);
+  }
+
+  // ── 스캔 성공
+  function onScanSuccess(data) {
+    scanCooldown = true;
+
+    currentValue = data;
+    const el = document.getElementById('scan-result');
+    el.textContent = data;
+    el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), 600);
+
+    if (navigator.vibrate) navigator.vibrate(60);
+    showToast('✅ QR 인식 완료!');
+
+    // 2.5초 후 다시 스캔 재개
+    setTimeout(() => {
+      scanCooldown = false;
+      if (stream) rafId = requestAnimationFrame(tick);
+    }, 2500);
+  }
+
+  // ── 카메라 중지
   function stopScan() {
-    scanning = false;
+    scanCooldown = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+
+    const video = document.getElementById('qr-video');
+    video.srcObject = null;
+
     document.getElementById('video-container').classList.remove('active');
     document.getElementById('scan-placeholder').style.display = '';
     document.getElementById('btn-start').style.display = '';
@@ -1139,287 +592,131 @@
     document.getElementById('status-text').textContent = '대기중';
   }
 
-  function scanFrame() {
-    if (!scanning) return;
-    const video = document.getElementById('qr-video');
-    if (video.readyState === video.HAVE_ENOUGH_DATA) {
-      scanCanvas.width = video.videoWidth;
-      scanCanvas.height = video.videoHeight;
-      scanCtx.drawImage(video, 0, 0);
-      try {
-        const imageData = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
-        if (window.BarcodeDetector) {
-          // Use native BarcodeDetector if available
-        }
-        // jsQR fallback
-        if (window.jsQR) {
-          const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
-          if (code && code.data) {
-            onScanSuccess(code.data);
-            return;
-          }
-        }
-      } catch (e) {}
-    }
-    requestAnimationFrame(scanFrame);
-  }
-
-  // Native BarcodeDetector (Chrome/Android)
-  async function initBarcodeDetector() {
-    if ('BarcodeDetector' in window) {
-      const detector = new BarcodeDetector({ formats: ['qr_code', 'code_128', 'code_39', 'ean_13', 'ean_8', 'data_matrix'] });
-      const video = document.getElementById('qr-video');
-      async function detect() {
-        if (!scanning) return;
-        try {
-          const barcodes = await detector.detect(video);
-          if (barcodes.length > 0) { onScanSuccess(barcodes[0].rawValue); return; }
-        } catch (e) {}
-        requestAnimationFrame(detect);
-      }
-      requestAnimationFrame(detect);
-      return true;
-    }
-    return false;
-  }
-
-  // Override requestAnimationFrame scan to use BarcodeDetector if available
-  const _origStart = startScan;
-  window.startScan = async function() {
-    await _origStart();
-    const usedNative = await initBarcodeDetector();
-    if (usedNative) scanning = true; // already running via BarcodeDetector
-  };
-
-  function onScanSuccess(data) {
-    if (data === currentScan) return; // debounce same value
-    currentScan = data;
-    const el = document.getElementById('scan-result');
-    el.textContent = data;
-    el.classList.add('has-value');
-    setTimeout(() => el.classList.remove('has-value'), 600);
-    
-    if (settings.vibrate && navigator.vibrate) navigator.vibrate(50);
-    
-    if (settings.autosave) {
-      saveEntry();
-    } else {
-      showToast('✅ QR 인식됨!');
-    }
-    
-    // Pause briefly to avoid re-scan
-    scanning = false;
-    setTimeout(() => { if (stream) { scanning = true; requestAnimationFrame(scanFrame); } }, 2000);
-  }
-
-  // ── Manual Input ───────────────────────────────────────
-  function useManualInput() {
+  // ── 직접 입력
+  function useManual() {
     const val = document.getElementById('manual-input').value.trim();
     if (!val) return;
-    currentScan = val;
+    currentValue = val;
     document.getElementById('scan-result').textContent = val;
     document.getElementById('manual-input').value = '';
+    showToast('✏️ 입력됨');
   }
 
-  // ── Save Entry ─────────────────────────────────────────
+  document.getElementById('manual-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') useManual();
+  });
+
+  // ── 저장
   function saveEntry() {
-    const qrData = document.getElementById('scan-result').textContent.trim();
-    if (!qrData || qrData === '스캔을 기다리는 중...') {
-      showToast('⚠️ 스캔 데이터가 없습니다', 'error');
-      return;
+    const val = document.getElementById('scan-result').textContent.trim();
+    if (!val || val === '스캔을 기다리는 중...') {
+      showToast('⚠️ 데이터가 없습니다', 'error'); return;
     }
-    const number = document.getElementById('entry-number').value.trim();
-    const type = document.getElementById('entry-type').value;
-    const product = document.getElementById('entry-product').value.trim();
-    const memo = document.getElementById('entry-memo').value.trim();
 
-    const entry = {
-      id: Date.now(),
-      no: number,
-      type,
-      data: qrData,
-      product,
-      memo,
-      time: new Date().toLocaleString('ko-KR')
-    };
+    const no = document.getElementById('entry-number').value.trim();
 
-    entries.unshift(entry);
-    saveData();
+    entries.unshift({ id: Date.now(), no, imei: val, time: new Date().toLocaleString('ko-KR') });
+    localStorage.setItem('imei_entries', JSON.stringify(entries));
     renderList();
     updateStats();
-    updateAutoNumber();
-    showToast('💾 저장 완료!');
-    
-    // Reset
-    currentScan = '';
+
+    // 번호 자동 증가
+    document.getElementById('entry-number').value = (parseInt(no) || 0) + 1;
+
+    // 초기화
+    currentValue = '';
     document.getElementById('scan-result').textContent = '스캔을 기다리는 중...';
-    document.getElementById('entry-memo').value = '';
-    if (!settings.autosave) document.getElementById('entry-product').value = '';
+    scanCooldown = false;
+
+    showToast('💾 저장 완료!');
   }
 
   function updateAutoNumber() {
-    if (!settings.autonumber) return;
     const nums = entries.map(e => parseInt(e.no)).filter(n => !isNaN(n));
-    const next = nums.length > 0 ? Math.max(...nums) + 1 : (parseInt(document.getElementById('start-number')?.value) || 1);
-    document.getElementById('entry-number').value = String(next).padStart(3, '0');
+    document.getElementById('entry-number').value = nums.length > 0 ? Math.max(...nums) + 1 : 1;
   }
 
-  // ── Render List ────────────────────────────────────────
+  // ── 목록 렌더링
   function renderList() {
-    const q = document.getElementById('filter-input').value.toLowerCase();
-    const filterType = document.getElementById('filter-type').value;
-    
-    let filtered = entries.filter(e => {
-      const matchQ = !q || e.data.toLowerCase().includes(q) || e.no.toLowerCase().includes(q) || (e.product||'').toLowerCase().includes(q);
-      const matchT = !filterType || e.type === filterType;
-      return matchQ && matchT;
-    });
+    const q = (document.getElementById('filter-input')?.value || '').toLowerCase();
+    const filtered = entries.filter(e =>
+      !q || e.imei.toLowerCase().includes(q) || String(e.no).includes(q)
+    );
 
     const container = document.getElementById('entries-list');
     if (filtered.length === 0) {
-      container.innerHTML = `<div class="empty-state"><div class="empty-icon">📦</div><p>${entries.length === 0 ? '스캔된 데이터가 없습니다' : '검색 결과가 없습니다'}</p></div>`;
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">📦</div><p>${entries.length === 0 ? '저장된 IMEI가 없습니다' : '검색 결과 없음'}</p></div>`;
       return;
     }
 
     container.innerHTML = filtered.map(e => `
       <div class="entry-card">
-        <div class="entry-num">${e.no || '—'}</div>
+        <div class="entry-num">${e.no}</div>
         <div class="entry-body">
-          <div class="entry-qr">${e.data}</div>
-          <div class="entry-meta">
-            <span class="meta-tag tag-type">${e.type}</span>
-            ${e.product ? `<span class="meta-tag tag-sn">${e.product}</span>` : ''}
-            ${e.memo ? `<span class="meta-tag" style="background:rgba(255,107,53,0.1);color:#ff6b35;border:1px solid rgba(255,107,53,0.2)">${e.memo}</span>` : ''}
-            <span class="tag-time">${e.time}</span>
-          </div>
+          <div class="entry-imei">${e.imei}</div>
+          <div class="entry-time">${e.time}</div>
         </div>
         <button class="entry-delete" onclick="deleteEntry(${e.id})">✕</button>
       </div>
     `).join('');
   }
 
-  // ── Stats ──────────────────────────────────────────────
+  // ── 통계
   function updateStats() {
     const total = entries.length;
-    const sn = entries.filter(e => e.type === 'S/N').length;
-    const imei = entries.filter(e => e.type === 'IMEI').length;
-    const today = entries.filter(e => e.time.startsWith(new Date().toLocaleDateString('ko-KR'))).length;
+    const todayStr = new Date().toLocaleDateString('ko-KR');
+    const today = entries.filter(e => e.time.startsWith(todayStr)).length;
+    const nums = entries.map(e => parseInt(e.no)).filter(n => !isNaN(n));
+    const lastNo = nums.length > 0 ? Math.max(...nums) : '—';
+
     document.getElementById('stat-total').textContent = total;
-    document.getElementById('stat-sn').textContent = sn;
-    document.getElementById('stat-imei').textContent = imei;
     document.getElementById('stat-today').textContent = today;
+    document.getElementById('stat-last').textContent = lastNo;
     document.getElementById('total-badge').textContent = total + ' 건';
   }
 
-  // ── Delete ─────────────────────────────────────────────
+  // ── 삭제
   function deleteEntry(id) {
     entries = entries.filter(e => e.id !== id);
-    saveData();
-    renderList();
-    updateStats();
+    localStorage.setItem('imei_entries', JSON.stringify(entries));
+    renderList(); updateStats();
     showToast('🗑 삭제됨');
   }
 
   function clearAll() {
-    if (!confirm(`${entries.length}건을 모두 삭제하시겠습니까?`)) return;
+    if (!confirm(entries.length + '건을 모두 삭제할까요?')) return;
     entries = [];
-    saveData();
-    renderList();
-    updateStats();
+    localStorage.setItem('imei_entries', JSON.stringify(entries));
+    renderList(); updateStats();
     showToast('전체 삭제 완료');
   }
 
-  // ── Excel Export ───────────────────────────────────────
+  // ── 엑셀
   function exportExcel() {
-    if (entries.length === 0) { showToast('⚠️ 저장된 데이터가 없습니다', 'error'); return; }
-    
-    const filename = (document.getElementById('excel-filename')?.value || 'QR_데이터').trim();
-    const now = new Date();
-    const dateStr = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+    if (entries.length === 0) { showToast('⚠️ 저장된 데이터 없음', 'error'); return; }
 
-    const wsData = [
-      ['No.', '유형', 'QR/바코드 데이터', '제품명', '메모', '스캔시간']
-    ];
-    [...entries].reverse().forEach(e => {
-      wsData.push([e.no, e.type, e.data, e.product || '', e.memo || '', e.time]);
-    });
+    const now = new Date();
+    const d = now.getFullYear() + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0');
+    const data = [['No.', 'IMEI', '스캔시간'], ...[...entries].reverse().map(e => [e.no, e.imei, e.time])];
 
     const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.aoa_to_sheet(wsData);
-
-    // Column widths
-    ws['!cols'] = [
-      { wch: 8 }, { wch: 10 }, { wch: 40 }, { wch: 20 }, { wch: 20 }, { wch: 22 }
-    ];
-
-    // Header style
-    const headerRange = XLSX.utils.decode_range(ws['!ref']);
-    for (let c = headerRange.s.c; c <= headerRange.e.c; c++) {
-      const addr = XLSX.utils.encode_cell({ r: 0, c });
-      if (!ws[addr]) continue;
-      ws[addr].s = {
-        font: { bold: true, color: { rgb: 'FFFFFF' } },
-        fill: { fgColor: { rgb: '1A1A3E' } },
-        alignment: { horizontal: 'center' }
-      };
-    }
-
-    XLSX.utils.book_append_sheet(wb, ws, '스캔데이터');
-
-    // Summary sheet
-    const summaryData = [
-      ['항목', '값'],
-      ['총 건수', entries.length],
-      ['S/N', entries.filter(e=>e.type==='S/N').length],
-      ['IMEI', entries.filter(e=>e.type==='IMEI').length],
-      ['바코드', entries.filter(e=>e.type==='BARCODE').length],
-      ['기타', entries.filter(e=>e.type==='기타').length],
-      ['내보낸 날짜', now.toLocaleString('ko-KR')],
-    ];
-    const ws2 = XLSX.utils.aoa_to_sheet(summaryData);
-    ws2['!cols'] = [{ wch: 15 }, { wch: 25 }];
-    XLSX.utils.book_append_sheet(wb, ws2, '요약');
-
-    XLSX.writeFile(wb, `${filename}_${dateStr}.xlsx`);
-    showToast(`📊 ${entries.length}건 엑셀 저장!`);
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    ws['!cols'] = [{ wch: 8 }, { wch: 22 }, { wch: 22 }];
+    XLSX.utils.book_append_sheet(wb, ws, 'IMEI');
+    XLSX.writeFile(wb, 'IMEI_' + d + '.xlsx');
+    showToast('📊 ' + entries.length + '건 저장!');
   }
 
-  // ── Settings ───────────────────────────────────────────
-  function toggleSetting(key) {
-    settings[key] = !settings[key];
-    document.getElementById(`toggle-${key}`).classList.toggle('on', settings[key]);
-    localStorage.setItem('qr_settings', JSON.stringify(settings));
-  }
-
-  function applySettings() {
-    ['autonumber','autosave','vibrate'].forEach(k => {
-      const el = document.getElementById(`toggle-${k}`);
-      if (el) el.classList.toggle('on', !!settings[k]);
-    });
-  }
-
-  // ── Storage ────────────────────────────────────────────
-  function saveData() {
-    localStorage.setItem('qr_entries', JSON.stringify(entries));
-  }
-
-  // ── Toast ──────────────────────────────────────────────
-  function showToast(msg, type='success') {
+  // ── 토스트
+  function showToast(msg, type) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.style.background = type === 'error' ? 'var(--danger)' : 'var(--success)';
     t.style.color = type === 'error' ? 'white' : 'var(--bg)';
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2200);
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.classList.remove('show'), 2200);
   }
-
-  // ── Manual enter key ───────────────────────────────────
-  document.getElementById('manual-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') useManualInput();
-  });
 </script>
-
-<!-- jsQR fallback for non-BarcodeDetector browsers -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js"></script>
 </body>
 </html>
