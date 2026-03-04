@@ -31,11 +31,8 @@
     * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Syne', sans-serif;
-      min-height: 100dvh;
-      overflow-x: hidden;
+      background:var(--bg); color:var(--text);
+      font-family:'Syne',sans-serif; min-height:100dvh; overflow-x:hidden;
     }
 
     body::before {
@@ -43,11 +40,10 @@
       background-image:
         linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
         linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
-      background-size:40px 40px;
-      pointer-events:none; z-index:0;
+      background-size:40px 40px; pointer-events:none; z-index:0;
     }
 
-    .app { position:relative; z-index:1; max-width:480px; margin:0 auto; padding:0 0 140px; }
+    .app { position:relative; z-index:1; max-width:480px; margin:0 auto; padding:0 0 90px; }
 
     header { padding:20px 20px 0; display:flex; align-items:center; justify-content:space-between; }
     .logo { display:flex; align-items:center; gap:10px; }
@@ -85,7 +81,6 @@
       background:var(--card); border:1px solid var(--border);
       border-radius:16px; overflow:hidden; margin-bottom:16px;
     }
-
     .scan-header {
       padding:14px 16px; border-bottom:1px solid var(--border);
       display:flex; align-items:center; justify-content:space-between;
@@ -96,145 +91,82 @@
     .status-dot.on { background:var(--success); animation:blink 1.5s infinite; }
     @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
 
-    /* 카메라 뷰 래퍼 — html5-qrcode video 위에 오버레이 */
     .cam-wrap {
-      position:relative; width:100%;
-      aspect-ratio:1; background:#000;
-      display:none; overflow:hidden;
+      position:relative; width:100%; aspect-ratio:1;
+      background:#000; display:none; overflow:hidden;
     }
     .cam-wrap.on { display:block; }
 
-    /* html5-qrcode는 여기 video를 주입함 */
-    #qr-reader {
-      position:absolute; inset:0;
-      width:100% !important; height:100% !important;
-    }
-    #qr-reader video {
-      width:100% !important; height:100% !important;
-      object-fit:cover !important;
-    }
-    /* html5-qrcode 기본 UI 전부 숨김 */
+    #qr-reader { position:absolute; inset:0; width:100% !important; height:100% !important; }
+    #qr-reader video { width:100% !important; height:100% !important; object-fit:cover !important; }
     #qr-reader__scan_region img,
     #qr-reader__dashboard,
     #qr-reader__header_message { display:none !important; }
     #qr-reader__scan_region { background:transparent !important; }
 
-    /* 우리 커스텀 오버레이 */
     .cam-overlay {
       position:absolute; inset:0;
       display:flex; align-items:center; justify-content:center;
       pointer-events:none;
     }
-
-    .scan-frame {
-      width:62%; aspect-ratio:1; position:relative;
-    }
-    /* 네 모서리 */
-    .scan-frame::before,.scan-frame::after,
-    .corner-tr,.corner-bl {
-      content:''; position:absolute;
-      width:28px; height:28px;
+    .scan-frame { width:62%; aspect-ratio:1; position:relative; }
+    .scan-frame::before,.scan-frame::after,.corner-tr,.corner-bl {
+      content:''; position:absolute; width:28px; height:28px;
       border-color:var(--accent); border-style:solid;
     }
     .scan-frame::before { top:0; left:0; border-width:3px 0 0 3px; }
     .scan-frame::after  { bottom:0; right:0; border-width:0 3px 3px 0; }
     .corner-tr { top:0; right:0; border-width:3px 3px 0 0; }
     .corner-bl { bottom:0; left:0; border-width:0 0 3px 3px; }
-
-    /* 스캔 라인 */
     .scan-line {
       position:absolute; left:4%; right:4%; height:2px;
       background:linear-gradient(90deg, transparent, var(--accent), transparent);
       box-shadow:0 0 10px var(--accent);
       animation:scanline 2s ease-in-out infinite;
     }
-    @keyframes scanline {
-      0%   { top:4%; opacity:0.8; }
-      50%  { top:92%; opacity:1; }
-      100% { top:4%; opacity:0.8; }
-    }
+    @keyframes scanline { 0%{top:4%} 50%{top:92%} 100%{top:4%} }
 
-    /* 플레이스홀더 */
     .cam-placeholder { padding:48px 20px; text-align:center; }
     .cam-placeholder .icon { font-size:52px; margin-bottom:12px; opacity:0.35; }
     .cam-placeholder p { color:var(--text-dim); font-size:14px; }
 
     .scan-btn-wrap { border-top:1px solid var(--border); }
-    .btn-cam {
-      width:100%; padding:15px; border:none; cursor:pointer;
-      font-family:'Syne',sans-serif; font-size:15px; font-weight:700;
-    }
-    .btn-cam.start {
-      background:linear-gradient(135deg, var(--accent), var(--accent2));
-      color:var(--bg); border-radius:0 0 16px 16px;
-    }
-    .btn-cam.stop {
-      background:var(--bg3); color:var(--danger);
-      border-radius:0 0 16px 16px; display:none;
-    }
+    .btn-cam { width:100%; padding:15px; border:none; cursor:pointer; font-family:'Syne',sans-serif; font-size:15px; font-weight:700; }
+    .btn-cam.start { background:linear-gradient(135deg, var(--accent), var(--accent2)); color:var(--bg); border-radius:0 0 16px 16px; }
+    .btn-cam.stop  { background:var(--bg3); color:var(--danger); border-radius:0 0 16px 16px; display:none; }
 
     /* ── 결과 카드 ── */
     .result-card {
       background:var(--card); border:1px solid var(--border);
       border-radius:16px; padding:16px; margin-bottom:16px;
     }
-
-    .field-label {
-      font-size:11px; font-weight:700; letter-spacing:1.5px;
-      text-transform:uppercase; color:var(--text-dim); margin-bottom:8px;
-    }
-
-    /* IMEI (추출된 값) */
+    .field-label { font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-dim); margin-bottom:8px; }
     .imei-box {
-      font-family:'JetBrains Mono',monospace; font-size:18px;
-      font-weight:700; color:var(--accent);
-      background:var(--bg2); border:1px solid var(--border);
-      border-radius:8px; padding:12px 14px;
-      word-break:break-all; min-height:46px;
-      margin-bottom:6px;
+      font-family:'JetBrains Mono',monospace; font-size:18px; font-weight:700; color:var(--accent);
+      background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+      padding:12px 14px; word-break:break-all; min-height:46px; margin-bottom:14px;
       transition:border-color 0.3s, box-shadow 0.3s;
     }
-    .imei-box.flash {
-      border-color:var(--success);
-      box-shadow:0 0 18px rgba(0,255,136,0.3);
-    }
-
-    /* 원본 raw 데이터 (접을 수 있게) */
-    .raw-box {
-      font-family:'JetBrains Mono',monospace; font-size:11px;
-      color:var(--text-dim); background:var(--bg2);
-      border:1px solid var(--border); border-radius:6px;
-      padding:8px 10px; word-break:break-all;
-      margin-bottom:14px;
-    }
-    .raw-label { font-size:10px; color:var(--text-dim); margin-bottom:4px; letter-spacing:1px; }
+    .imei-box.flash { border-color:var(--success); box-shadow:0 0 18px rgba(0,255,136,0.3); }
 
     .row2 { display:flex; gap:8px; margin-bottom:12px; }
     .text-input {
-      flex:1; background:var(--bg2);
-      border:1px solid var(--border); border-radius:8px;
+      flex:1; background:var(--bg2); border:1px solid var(--border); border-radius:8px;
       padding:11px 12px; color:var(--text);
       font-family:'JetBrains Mono',monospace; font-size:13px; outline:none;
     }
     .text-input:focus { border-color:var(--accent2); }
-
     .btn-sm {
-      padding:11px 18px; background:var(--accent2);
-      border:none; border-radius:8px; color:white;
-      font-family:'Syne',sans-serif; font-size:13px; font-weight:700; cursor:pointer;
+      padding:11px 18px; background:var(--accent2); border:none; border-radius:8px;
+      color:white; font-family:'Syne',sans-serif; font-size:13px; font-weight:700; cursor:pointer;
     }
 
     .no-row { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
-    .no-row label {
-      font-size:12px; font-weight:700; letter-spacing:1px;
-      text-transform:uppercase; color:var(--text-dim); white-space:nowrap;
-    }
+    .no-row label { font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-dim); white-space:nowrap; }
     .no-input {
-      flex:1; background:var(--bg2);
-      border:1px solid var(--border); border-radius:8px;
+      flex:1; background:var(--bg2); border:1px solid var(--border); border-radius:8px;
       padding:11px; color:var(--accent);
-      font-family:'JetBrains Mono',monospace; font-size:16px;
-      font-weight:700; outline:none; text-align:center;
+      font-family:'JetBrains Mono',monospace; font-size:16px; font-weight:700; outline:none; text-align:center;
     }
     .no-input:focus { border-color:var(--accent); }
 
@@ -249,50 +181,37 @@
     /* ── 목록 ── */
     .list-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
     .list-title { font-size:16px; font-weight:700; }
-    .btn-excel {
-      padding:9px 16px; background:#ff6b35;
-      border:none; border-radius:8px; color:white;
-      font-family:'Syne',sans-serif; font-size:13px; font-weight:700; cursor:pointer;
-    }
-    .btn-trash {
-      padding:9px 12px; background:transparent;
-      border:1px solid var(--border); border-radius:8px;
-      color:var(--text-dim); font-size:15px; cursor:pointer;
-    }
+    .btn-excel { padding:9px 16px; background:#ff6b35; border:none; border-radius:8px; color:white; font-family:'Syne',sans-serif; font-size:13px; font-weight:700; cursor:pointer; }
+    .btn-trash { padding:9px 12px; background:transparent; border:1px solid var(--border); border-radius:8px; color:var(--text-dim); font-size:15px; cursor:pointer; }
     .btn-trash:hover { border-color:var(--danger); color:var(--danger); }
 
     .search-input {
-      width:100%; background:var(--card);
-      border:1px solid var(--border); border-radius:8px;
+      width:100%; background:var(--card); border:1px solid var(--border); border-radius:8px;
       padding:10px 14px; color:var(--text);
-      font-family:'JetBrains Mono',monospace; font-size:13px;
-      outline:none; margin-bottom:12px;
+      font-family:'JetBrains Mono',monospace; font-size:13px; outline:none; margin-bottom:12px;
     }
     .search-input:focus { border-color:var(--accent2); }
 
     .entries { display:flex; flex-direction:column; gap:8px; }
     .entry {
-      background:var(--card); border:1px solid var(--border);
-      border-radius:12px; padding:14px;
-      display:flex; align-items:center; gap:12px;
-      animation:slideIn 0.2s ease;
+      background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px;
+      display:flex; align-items:center; gap:12px; animation:slideIn 0.2s ease;
     }
     @keyframes slideIn { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
 
     .entry-no {
-      min-width:36px; height:36px;
-      background:var(--bg3); border:1px solid var(--border); border-radius:8px;
+      min-width:36px; height:36px; background:var(--bg3); border:1px solid var(--border); border-radius:8px;
       display:flex; align-items:center; justify-content:center;
-      font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700;
-      color:var(--accent); flex-shrink:0; padding:0 4px;
+      font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:var(--accent);
+      flex-shrink:0; padding:0 4px;
     }
     .entry-body { flex:1; min-width:0; }
     .entry-imei { font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--text); word-break:break-all; margin-bottom:3px; }
     .entry-time { font-size:11px; color:var(--text-dim); }
     .entry-del {
-      width:30px; height:30px; border-radius:6px;
-      border:1px solid transparent; background:transparent;
-      color:var(--text-dim); display:flex; align-items:center; justify-content:center;
+      width:30px; height:30px; border-radius:6px; border:1px solid transparent;
+      background:transparent; color:var(--text-dim);
+      display:flex; align-items:center; justify-content:center;
       cursor:pointer; font-size:14px; flex-shrink:0; transition:all 0.2s;
     }
     .entry-del:hover { background:rgba(255,68,102,0.1); border-color:var(--danger); color:var(--danger); }
@@ -300,17 +219,24 @@
     .empty { text-align:center; padding:60px 20px; color:var(--text-dim); }
     .empty-icon { font-size:48px; margin-bottom:12px; opacity:0.2; }
 
-    /* ── 하단 바 ── */
+    /* ── 하단 바 — 목록 탭일 때만 엑셀 버튼 표시 ── */
     .bottom {
       position:fixed; bottom:0; width:100%; max-width:480px;
       left:50%; transform:translateX(-50%);
       background:rgba(10,10,15,0.97); backdrop-filter:blur(20px);
       border-top:1px solid var(--border); padding:12px 20px 28px; z-index:20;
     }
-    .stats { display:flex; justify-content:space-around; margin-bottom:10px; }
+
+    /* 스캔 탭 하단: 통계만 */
+    .bottom-scan { display:flex; justify-content:space-around; }
+    /* 목록 탭 하단: 통계 + 엑셀 버튼 */
+    .bottom-list { display:none; flex-direction:column; gap:10px; }
+
+    .stats { display:flex; justify-content:space-around; }
     .stat { text-align:center; }
     .stat-n { font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:700; color:var(--accent); }
     .stat-l { font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; }
+
     .btn-export-main {
       width:100%; padding:16px;
       background:linear-gradient(135deg, #ff6b35, #ff4b6e);
@@ -321,12 +247,11 @@
 
     /* ── 토스트 ── */
     .toast {
-      position:fixed; bottom:155px; left:50%;
+      position:fixed; bottom:120px; left:50%;
       transform:translateX(-50%) translateY(12px);
       padding:12px 26px; border-radius:30px;
       font-weight:700; font-size:14px;
-      opacity:0; pointer-events:none;
-      transition:all 0.3s; z-index:200; white-space:nowrap;
+      opacity:0; pointer-events:none; transition:all 0.3s; z-index:200; white-space:nowrap;
     }
     .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
   </style>
@@ -335,8 +260,8 @@
 <div class="app">
   <header>
     <div class="logo">
-      <div class="logo-icon">📡</div>
-      <div class="logo-text">IMEI<span>Scan</span></div>
+      <div class="logo-icon">📊</div>
+      <div class="logo-text">IMEI<span>Scan to Excel</span></div>
     </div>
     <div class="count-badge" id="total-badge">0 건</div>
   </header>
@@ -356,8 +281,6 @@
           <span id="status-text" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim)">대기중</span>
         </div>
       </div>
-
-      <!-- 카메라 뷰 (html5-qrcode + 커스텀 오버레이) -->
       <div class="cam-wrap" id="cam-wrap">
         <div id="qr-reader"></div>
         <div class="cam-overlay">
@@ -368,12 +291,10 @@
           </div>
         </div>
       </div>
-
       <div class="cam-placeholder" id="cam-placeholder">
         <div class="icon">📷</div>
         <p>카메라를 켜서 QR코드를 스캔하세요</p>
       </div>
-
       <div class="scan-btn-wrap">
         <button class="btn-cam start" id="btn-start" onclick="startScan()">카메라 켜기</button>
         <button class="btn-cam stop"  id="btn-stop"  onclick="stopScan()">■ 스캔 중지</button>
@@ -381,25 +302,17 @@
     </div>
 
     <div class="result-card">
-      <!-- IMEI (추출) -->
-      <div class="field-label">IMEI (추출)</div>
+      <div class="field-label">IMEI</div>
       <div class="imei-box" id="imei-display">스캔을 기다리는 중...</div>
-
-      <!-- 원본 raw -->
-      <div class="raw-label">RAW 데이터</div>
-      <div class="raw-box" id="raw-display">—</div>
-
       <div class="row2">
         <input class="text-input" type="text" id="manual-input"
                placeholder="IMEI 직접 입력..." inputmode="numeric" autocomplete="off">
         <button class="btn-sm" onclick="useManual()">입력</button>
       </div>
-
       <div class="no-row">
         <label>No.</label>
         <input class="no-input" type="number" id="entry-number" value="1" min="1">
       </div>
-
       <button class="btn-save" onclick="saveEntry()">💾 저장하기</button>
     </div>
   </div>
@@ -420,13 +333,23 @@
   </div>
 </div>
 
+<!-- 하단 바 -->
 <div class="bottom">
-  <div class="stats">
+  <!-- 스캔 탭: 통계만 -->
+  <div class="bottom-scan" id="bottom-scan">
     <div class="stat"><div class="stat-n" id="stat-total">0</div><div class="stat-l">전체</div></div>
     <div class="stat"><div class="stat-n" id="stat-today">0</div><div class="stat-l">오늘</div></div>
     <div class="stat"><div class="stat-n" id="stat-last">—</div><div class="stat-l">마지막 No.</div></div>
   </div>
-  <button class="btn-export-main" onclick="exportExcel()">📊 엑셀로 내보내기</button>
+  <!-- 목록 탭: 통계 + 엑셀 버튼 -->
+  <div class="bottom-list" id="bottom-list">
+    <div class="stats">
+      <div class="stat"><div class="stat-n" id="stat-total2">0</div><div class="stat-l">전체</div></div>
+      <div class="stat"><div class="stat-n" id="stat-today2">0</div><div class="stat-l">오늘</div></div>
+      <div class="stat"><div class="stat-n" id="stat-last2">—</div><div class="stat-l">마지막 No.</div></div>
+    </div>
+    <button class="btn-export-main" onclick="exportExcel()">📊 엑셀로 내보내기</button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -441,20 +364,24 @@
     renderList(); updateStats(); updateAutoNo();
   });
 
-  // ── IMEI 추출: ; 로 split 후 첫 번째 값
+  // ── IMEI 추출
   function extractIMEI(raw) {
-    // ; 또는 , 또는 | 등 구분자로 split, 첫 번째 값 반환
-    const parts = raw.split(/[;,|]/);
-    return parts[0].trim();
+    return raw.split(/[;,|]/)[0].trim();
   }
 
-  // ── 탭
+  // ── 탭 전환
   function switchTab(tab) {
     document.querySelectorAll('.tab').forEach((t,i) =>
       t.classList.toggle('active', ['scan','list'][i] === tab)
     );
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.getElementById('panel-' + tab).classList.add('active');
+
+    // 하단 바 전환
+    const isList = tab === 'list';
+    document.getElementById('bottom-scan').style.display = isList ? 'none' : 'flex';
+    document.getElementById('bottom-list').style.display = isList ? 'flex' : 'none';
+
     if (tab !== 'scan') stopScan();
   }
 
@@ -462,7 +389,6 @@
   async function startScan() {
     try {
       html5QrCode = new Html5Qrcode('qr-reader');
-
       await html5QrCode.start(
         { facingMode: 'environment' },
         {
@@ -478,9 +404,8 @@
           ]
         },
         onScanSuccess,
-        () => {}   // 매 프레임 미인식 무시
+        () => {}
       );
-
       isScanning = true;
       document.getElementById('cam-wrap').classList.add('on');
       document.getElementById('cam-placeholder').style.display = 'none';
@@ -488,7 +413,6 @@
       document.getElementById('btn-stop').style.display = 'block';
       document.getElementById('status-dot').classList.add('on');
       document.getElementById('status-text').textContent = '스캔중';
-
     } catch(e) {
       showToast('❌ 카메라 오류: ' + e, 'error');
     }
@@ -496,27 +420,19 @@
 
   // ── 스캔 성공
   function onScanSuccess(raw) {
-    // 동일 raw 연속 무시
     if (raw === lastRaw) return;
     lastRaw = raw;
 
     const imei = extractIMEI(raw);
+    const el = document.getElementById('imei-display');
+    el.textContent = imei;
+    el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), 700);
 
-    // IMEI 표시
-    const imeiEl = document.getElementById('imei-display');
-    imeiEl.textContent = imei;
-    imeiEl.classList.add('flash');
-    setTimeout(() => imeiEl.classList.remove('flash'), 700);
-
-    // raw 데이터 표시
-    document.getElementById('raw-display').textContent = raw;
-
-    // 진동
-    if (navigator.vibrate) navigator.vibrate([60, 30, 60]);
+    // 진동: PWA 홈화면 추가 여부와 관계없이 시도
+    try { navigator.vibrate && navigator.vibrate([80, 40, 80]); } catch(e) {}
 
     showToast('✅ IMEI: ' + imei);
-
-    // 3초 후 같은 QR 재인식 허용
     setTimeout(() => { lastRaw = ''; }, 3000);
   }
 
@@ -528,7 +444,6 @@
     }
     isScanning = false;
     lastRaw = '';
-
     document.getElementById('cam-wrap').classList.remove('on');
     document.getElementById('qr-reader').innerHTML = '';
     document.getElementById('cam-placeholder').style.display = '';
@@ -543,7 +458,6 @@
     const val = document.getElementById('manual-input').value.trim();
     if (!val) return;
     document.getElementById('imei-display').textContent = val;
-    document.getElementById('raw-display').textContent = val;
     document.getElementById('manual-input').value = '';
     showToast('✏️ 입력됨');
   }
@@ -558,17 +472,13 @@
       showToast('⚠️ 데이터가 없습니다', 'error'); return;
     }
     const no = document.getElementById('entry-number').value.trim();
-
     entries.unshift({ id: Date.now(), no, imei, time: new Date().toLocaleString('ko-KR') });
     localStorage.setItem('imei_entries', JSON.stringify(entries));
     renderList(); updateStats();
-
     document.getElementById('entry-number').value = (parseInt(no) || 0) + 1;
     document.getElementById('imei-display').textContent = '스캔을 기다리는 중...';
-    document.getElementById('raw-display').textContent = '—';
     lastRaw = '';
-
-    if (navigator.vibrate) navigator.vibrate(40);
+    try { navigator.vibrate && navigator.vibrate(40); } catch(e) {}
     showToast('💾 저장 완료!');
   }
 
@@ -600,15 +510,22 @@
     `).join('');
   }
 
-  // ── 통계
+  // ── 통계 (두 하단바 동시 업데이트)
   function updateStats() {
     const total = entries.length;
     const todayStr = new Date().toLocaleDateString('ko-KR');
     const today = entries.filter(e => e.time.startsWith(todayStr)).length;
     const nums = entries.map(e => parseInt(e.no)).filter(n => !isNaN(n));
-    document.getElementById('stat-total').textContent = total;
-    document.getElementById('stat-today').textContent = today;
-    document.getElementById('stat-last').textContent = nums.length ? Math.max(...nums) : '—';
+    const last = nums.length ? Math.max(...nums) : '—';
+
+    ['','2'].forEach(s => {
+      const t = document.getElementById('stat-total' + s);
+      const d = document.getElementById('stat-today' + s);
+      const l = document.getElementById('stat-last'  + s);
+      if (t) t.textContent = total;
+      if (d) d.textContent = today;
+      if (l) l.textContent = last;
+    });
     document.getElementById('total-badge').textContent = total + ' 건';
   }
 
